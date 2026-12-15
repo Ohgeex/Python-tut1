@@ -1,25 +1,17 @@
 from database import connect_db
-
-connection = connect_db()
-if connection is None:
-    print("Unable to connect to database.")
-    exit()
-cursor = connection.cursor(dictionary=True)
-try:
-    cursor.execute("SELECT * FROM artists")
-    artists = cursor.fetchall()
-    if artists:
-        print("\n========== REGISTERED ARTISTS ==========")
-        for artist in artists:
-            print(f"Artist ID: {artist['artist_id']}")
-            print(f"Artist Name: {artist['artist_name']}")
-            print(f"Genre: {artist['genre']}")
-            print("_____________________________________")
-
-    else:
-        print("No artists found.")
-except Exception as err:
-    print(f"Error retrieving artists: {err}")
-finally:         
-    cursor.close()
-    connection.close()
+def retrieve_artists():
+    connection = connect_db()
+    if connection is None:
+        raise ConnectionError("Unable to connect to database.")
+    cursor = None
+    try:
+        cursor = connection.cursor(dictionary=True)
+        cursor.execute("SELECT * FROM artists")
+        artists = cursor.fetchall()
+        return artists
+    except Exception as err:
+        raise RuntimeError(f"Error retrieving artists: {err}") from err
+    finally:
+        if cursor:
+            cursor.close()
+        connection.close()
