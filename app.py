@@ -1,6 +1,7 @@
 from nicegui import ui
 from add_artist import add_artist as create_artist
 from retrieveartists import retrieve_artists
+from formatting import format_text, format_genre
 def navigation():
     ui.label('OHGEE SOUNDS').classes('text-3xl font-bold text-blue-600')
     ui.label('Artist Management System').classes('text-lg text-gray-600')
@@ -66,6 +67,10 @@ def view_artists():
     try:
         artists = retrieve_artists()
         if artists:
+            #Format the artist names and genres for display
+            for artist in artists:
+                artist['artist_name'] = format_text(artist['artist_name'])
+                artist['genre'] = format_genre(artist['genre'])
             columns = [
                 {
                     'name': 'artist_id',
@@ -99,6 +104,7 @@ def view_artists():
         ui.notify(
             str(e),
             type='negative'
+            position='top',
         )
 #Update Artist Page
 @ui.page('/update-artist')
