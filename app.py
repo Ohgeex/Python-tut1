@@ -1,5 +1,6 @@
 from nicegui import ui
 from add_artist import add_artist as create_artist
+from retrieveartists import retrieve_artists
 def navigation():
     ui.label('OHGEE SOUNDS').classes('text-3xl font-bold text-blue-600')
     ui.label('Artist Management System').classes('text-lg text-gray-600')
@@ -59,8 +60,46 @@ def add_artist():
 def view_artists():
     navigation()
     ui.separator()
-    ui.label('Registered Artists').classes('text-2xl font-bold mt-6')
-
+    ui.label('Registered Artists').classes(
+        'text-2xl font-bold mt-6'
+    )
+    try:
+        artists = retrieve_artists()
+        if artists:
+            columns = [
+                {
+                    'name': 'artist_id',
+                    'label': 'Artist ID',
+                    'field': 'artist_id',
+                    'align': 'left'
+                },
+                {
+                    'name': 'artist_name',
+                    'label': 'Artist Name',
+                    'field': 'artist_name',
+                    'align': 'left'
+                },
+                {
+                    'name': 'genre',
+                    'label': 'Genre',
+                    'field': 'genre',
+                    'align': 'left'
+                }
+            ]
+            ui.table(
+                columns=columns,
+                rows=artists,
+                row_key='artist_id'
+            ).classes('w-full mt-4')
+        else:
+            ui.label('No registered artists found.').classes(
+                'text-gray-500 mt-4'
+            )
+    except Exception as e:
+        ui.notify(
+            str(e),
+            type='negative'
+        )
 #Update Artist Page
 @ui.page('/update-artist')
 def update_artist():

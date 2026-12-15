@@ -1,11 +1,10 @@
 from database import connect_db
-
-
+from formatting import format_text, format_genre
 def add_artist(artist_name, genre):
 
     # Validate input
-    artist_name = artist_name.strip()
-    genre = genre.strip()
+    artist_name = format_text(artist_name)
+    genre = format_genre(genre)
     if not artist_name or not genre:
         return "Please enter both artist name and genre."
 
