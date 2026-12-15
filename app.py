@@ -1,4 +1,5 @@
 from nicegui import ui
+from add_artist import add_artist as create_artist
 def navigation():
     ui.label('OHGEE SOUNDS').classes('text-3xl font-bold text-blue-600')
     ui.label('Artist Management System').classes('text-lg text-gray-600')
@@ -22,7 +23,36 @@ def dashboard():
 def add_artist():
     navigation()
     ui.separator()
-    ui.label('Register New Artist').classes('text-2xl font-bold mt-6')
+    ui.label('Register New Artist').classes(
+        'text-2xl font-bold mt-6'
+    )
+    artist_name = ui.input('Artist Name')
+    genre = ui.input('Music Genre')
+    def submit_artist():
+        result = create_artist(
+            artist_name.value or '',
+            genre.value or ''
+        )
+        if 'successfully' in result.lower():
+            ui.notify(
+                result,
+                type='positive',
+                position='top',
+                timeout=4000
+            )
+            artist_name.value = ''
+            genre.value = ''
+        else:
+            ui.notify(
+                result,
+                type='negative',
+                position='top',
+                timeout=5000
+            )
+    ui.button(
+        'Submit',
+        on_click=submit_artist
+    ).classes('bg-blue-600 text-white')
 
 #View Artist Page
 @ui.page('/view-artists')
