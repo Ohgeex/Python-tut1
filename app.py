@@ -2,6 +2,8 @@ from nicegui import ui
 from add_artist import add_artist as create_artist
 from retrieveartists import retrieve_artists
 from formatting import format_text, format_genre
+from updateartist import update_artist as edit_artist
+from delete_artist import delete_artist as remove_artist
 def navigation():
     ui.label('OHGEE SOUNDS').classes('text-3xl font-bold text-blue-600')
     ui.label('Artist Management System').classes('text-lg text-gray-600')
@@ -103,7 +105,7 @@ def view_artists():
     except Exception as e:
         ui.notify(
             str(e),
-            type='negative'
+            type='negative',
             position='top',
         )
 #Update Artist Page
@@ -111,14 +113,75 @@ def view_artists():
 def update_artist():
     navigation()
     ui.separator()
-    ui.label('Update Artist Details').classes('text-2xl font-bold mt-6')
+    ui.label('Update Artist Details').classes(
+        'text-2xl font-bold mt-6'
+    )
+    artist_id = ui.input('Artist ID')
+    artist_name = ui.input('New Artist Name')
+    genre = ui.input('New Music Genre')
 
-#Delete Artist Page
+    def submit_update():
+        result = edit_artist(
+            artist_id.value or '',
+            artist_name.value or '',
+            genre.value or ''
+        )
+        if 'successfully' in result.lower():
+            ui.notify(
+                result,
+                type='positive',
+                position='top',
+                timeout=4000
+            )
+
+            artist_id.value = ''
+            artist_name.value = ''
+            genre.value = ''
+
+        else:
+            ui.notify(
+                result,
+                type='negative',
+                position='top',
+                timeout=5000
+            )
+    ui.button(
+        'Update Artist',
+        on_click=submit_update
+    ).classes('bg-green-600 text-white')
+
+# Delete Artist Page
 @ui.page('/delete-artist')
-def delete_artists():
+def delete_artist():
     navigation()
     ui.separator()
-    ui.label('Delete Artist').classes('text-2xl font-bold mt-6')
+    ui.label('Delete Artist').classes(
+        'text-2xl font-bold mt-6'
+    )
+    artist_id = ui.input('Artist ID')
+    def submit_delete():
+        result = remove_artist(
+            artist_id.value or ''
+        )
+        if 'deleted successfully' in result.lower():
+            ui.notify(
+                result,
+                type='positive',
+                position='top',
+                timeout=4000
+            )
+            artist_id.value = ''
+        else:
+            ui.notify(
+                result,
+                type='negative',
+                position='top',
+                timeout=5000
+            )
+    ui.button(
+        'Delete Artist',
+        on_click=submit_delete
+    ).classes('bg-red-600 text-white')
 
     #Start server
 if __name__ == "__main__":
